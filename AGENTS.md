@@ -4,6 +4,10 @@
 
 ### Wedding prototype decisions
 
+- Envelope materials and hint (9 December 2026): use the same blush paper for both panels, upper corners and invitation margins. Set “Tocca il sigillo” in white at 23px with a subtle shadow. Pulse between 70% and full opacity while closed and disable blinking under reduced motion.
+
+- Envelope timing (9 December 2026): pull the right tail first. As soon as it clears the knot, slide the left strand off the edge of the envelope before the panels turn.
+
 - Scroll choreography (8 November 2026): progressively reveal the dotted program route following the scroll viewport, then introduce stops/copy/Polaroids with short easing, without blocking scroll or hiding accessible content. Add distinct visible-only watercolor motion for the dress, Patagonia lake and RSVP letter. Honor reduced motion with static, fully visible content.
 
 - Closing section alignment (8 November 2026): center the surprise copy/contact/WhatsApp action and gift copy/Patagonia card/bank detail, with balanced headings and stationery spacing. Clip each watercolor atlas icon explicitly to its own source rectangle so wide SVG viewports cannot expose neighboring artwork, especially the RSVP envelope.
@@ -64,7 +68,7 @@
 
 - Program icons (25 October 2026): add restrained line icons for the church, Fondaco dei Mercanti and the party (clinking glasses with music). Keep the three circular stops and winding dotted route; this supersedes the earlier instruction to avoid section icons for these program entries.
 
-- Current visual source (12 September 2026): option 3, **Sotto gli alberi**, the third displayed generated mock `exec-eba18db5-f0d8-4c13-8a57-c887107fb9f0.png`. This choice supersedes the older collage-first composition below. Keep one continuous ivory paper with narrow dusty-pink edges, small embossed pink top corners, Cherolina names above the real church/video/lights collage, and fine olive tree etchings at the margins.
+- Current visual source (12 September 2026): option 3, **Sotto gli alberi**, the third displayed generated mock `exec-eba18db5-f0d8-4c13-8a57-c887107fb9f0.png`. This choice supersedes the older collage-first composition below. Keep one continuous ivory paper with narrow dusty-pink edges, Cherolina names above the real church/video/lights collage, and fine olive tree etchings at the margins. The two upper corners use the same plain blush paper as the envelope panels (9 December 2026).
 - The selected direction uses a numbered editorial program (01/02/03), direct Maps links, expandable address details, a simple wedding-list disclosure, and one rectangular green RSVP action. Avoid generic rounded cards, section icons, visible stars, heavy glow effects, and repeated large name blocks.
 - Preserve the accepted simple intro reveal; it now dissolves directly from the closed envelope into the live invitation so there is no duplicate open-envelope image or second landing. The historical 3D requirement below is superseded by the later accepted simplified reveal. Keep the live status bar and home indicator above the intro, and the underlying invitation inert until the reveal completes.
 - Generated v3 artwork is served as optimized WebP; supplied church, Fondaco video, lights photo and Cherolina remain the real project assets. RSVP is still a local preview (clearly labeled after a selection); IBAN remains blank. Do not imply answers have been sent or invent banking details. No new deployment is requested.

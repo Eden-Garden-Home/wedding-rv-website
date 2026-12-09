@@ -5,7 +5,7 @@
   --wedding-cream: #f8f3e8;
   --wedding-green: #293e30;
   --wedding-sage: #87907b;
-  --wedding-rose: #cba099;
+  --wedding-blush-paper: #e9bdb2;
   --wedding-white: #fffaf0;
   --wedding-muted: #58634f;
   --wedding-hairline: rgb(73 86 63 / .32);
@@ -18,7 +18,15 @@
   font-style: normal;
   font-weight: 400;
 }
-.wedding-scroll { background: var(--wedding-rose); padding: 0; }
+.wedding-scroll,
+.gatefold-panel,
+.invitation-hero::before,
+.invitation-hero::after {
+  background: var(--wedding-blush-paper) url("/assets/wedding/paper-texture.png") repeat;
+  background-size: 290px auto;
+  background-blend-mode: multiply;
+}
+.wedding-scroll { padding: 0; }
 .wedding-page {
   position: relative;
   overflow: hidden;
@@ -27,7 +35,8 @@
   color: var(--wedding-green);
   background: var(--wedding-cream) url("/assets/wedding/paper-texture.png") repeat;
   background-size: 390px auto;
-  border-inline: 12px solid var(--wedding-rose);
+  background-clip: padding-box;
+  border-inline: 12px solid transparent;
   font: 500 20px/1.5 var(--wedding-editorial-font);
   -webkit-font-smoothing: antialiased;
 }
@@ -45,23 +54,176 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The intro reveals the live paper invitation rather than a duplicate image. */
-.invitation-loader { position: absolute; z-index: 60; inset: 0; overflow: hidden; color: var(--wedding-green); background: #d9aaa2; }
-.invitation-loader[data-phase="opening"] { pointer-events: none; animation: envelope-release 1250ms cubic-bezier(.2, .7, .2, 1) forwards; }
-.envelope-closed { width: 100%; height: 100%; object-fit: cover; }
-.seal-trigger { position: absolute; top: 50%; left: 50%; width: 142px; height: 142px; padding: 0; transform: translate(-50%, -50%); background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+.invitation-loader {
+  --ribbon-width: min(140cqw, 195cqh);
+  position: absolute;
+  z-index: 60;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  perspective: 1000px;
+  color: #40412d;
+}
+.gatefold-panel {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  backface-visibility: hidden;
+}
+.gatefold-left {
+  left: 0;
+  z-index: 1;
+  transform-origin: left center;
+  border-right: 1px solid #aa8073;
+  box-shadow: inset -2px 0 2px #f4d1c4;
+  --open-angle: -105deg;
+}
+.gatefold-right {
+  right: 0;
+  background-position: 76px 45px;
+  transform-origin: right center;
+  box-shadow: inset 1px 0 1px #fff0e4;
+  --open-angle: 105deg;
+}
+/* In the cutout the wax is centered 36% down, and spans 15% of the sash. */
+.gatefold-fastening {
+  --wax-imprint: #b6c7ae;
+  z-index: 2;
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: var(--ribbon-width);
+  aspect-ratio: 3;
+  translate: -50% -36%;
+  transform-origin: 50% 36%;
+  pointer-events: none;
+}
+.gatefold-fastening::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/wedding/gatefold-sage-bow.webp") center / contain no-repeat;
+  filter: brightness(0) blur(4px);
+  opacity: .24;
+  transform: translate(3px, 7px);
+  /* The loops and curled tips sit higher than the band against the paper. */
+  mask-image: linear-gradient(90deg, transparent 14%, black 31% 70%, transparent 86%);
+  mix-blend-mode: multiply;
+}
+.gatefold-bow {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0.5px 1.5px 1px rgb(80 52 38 / .36));
+}
+.seal-trigger {
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  width: max(44px, 15%);
+  aspect-ratio: 1;
+  padding: 0;
+  translate: -50% -50%;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+}
 .seal-trigger:disabled { cursor: default; }
-.loader-caption { position: absolute; top: calc(50% + 98px); right: 18px; left: 18px; text-align: center; }
-.loader-recipient { margin: 0 0 12px; color: #fff; font: 400 22px/1.35 var(--wedding-text-font); text-shadow: 0 1px 3px rgb(74 39 34 / .3); text-wrap: balance; }
-.loader-hint { margin: 0; color: #fff; font: 400 22px/1.35 var(--wedding-text-font); text-shadow: 0 1px 3px rgb(74 39 34 / .3); animation: seal-hint-pulse 2.2s ease-in-out infinite; }
-@keyframes envelope-release { 0% { opacity: 1; } 30% { opacity: .96; } 100% { opacity: 0; transform: translateY(-12px) scale(1.025); } }
-@keyframes seal-hint-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.seal-trigger::after {
+  content: "";
+  position: absolute;
+  inset: 20% 22% 20% 19%;
+  background-color: var(--wax-imprint);
+  mask: url("/assets/wedding/wax-monogram-vr.png") center / contain no-repeat;
+}
+.seal-trigger { filter: drop-shadow(0 1px .6px #22270f); }
+.loader-caption {
+  z-index: 2;
+  position: absolute;
+  top: calc(47% + min(30cqw, 41.6cqh) + 18px);
+  inset-inline: 18px;
+  text-align: center;
+  font: 400 20px/1.35 var(--wedding-text-font);
+  text-wrap: balance;
+}
+.loader-recipient { margin: 0 0 8px; }
+.loader-hint {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(65 40 34 / .65);
+  font-size: 23px;
+  line-height: 1.35;
+  animation: seal-hint-pulse 1.4s ease-in-out infinite;
+}
+.invitation-loader:not([data-phase="closed"]),
+.invitation-loader:not([data-phase="closed"]) .seal-trigger { pointer-events: none; }
+/* Register the film's wax centre (355/1140 of its height) to the seam. */
+.ribbon-film {
+  position: absolute;
+  top: 47%;
+  left: calc(100% + 1px);
+  translate: -50% -31.14035%;
+  width: var(--ribbon-width);
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+.ribbon-film[data-playing] { animation: reveal-ribbon-film 110ms linear forwards; }
+.invitation-loader:has(.ribbon-film[data-playing]) .gatefold-fastening > :is(.gatefold-bow, .seal-trigger),
+.invitation-loader:has(.ribbon-film[data-playing]) .gatefold-fastening::before {
+  animation: retire-tied-bow 110ms linear forwards;
+}
+.invitation-loader[data-phase="opening"] .gatefold-fastening { display: none; }
+.invitation-loader[data-phase="opening"] .gatefold-left { overflow: hidden; }
+.invitation-loader[data-phase="opening"] .gatefold-panel {
+  animation: swing-gatefold 400ms cubic-bezier(.22,.16,.28,1) both;
+}
+.invitation-loader[data-phase="opening"] .gatefold-right { animation-delay: 20ms; }
+.gatefold-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--shade-direction), transparent, rgb(91 53 43 / .22));
+  opacity: 0;
+}
+.gatefold-left { --shade-direction: 90deg; }
+.gatefold-right { --shade-direction: 270deg; }
+.invitation-loader[data-phase="opening"] .gatefold-panel::after { animation: paper-turn-shade 400ms ease-in both; }
+@keyframes reveal-ribbon-film { to { opacity: 1; } }
+@keyframes retire-tied-bow { to { opacity: 0; } }
+@keyframes paper-turn-shade { to { opacity: 1; } }
+@keyframes swing-gatefold { to { transform: rotateY(var(--open-angle)); } }
+@keyframes seal-hint-pulse { 0%, 25%, 100% { opacity: 1; } 65%, 75% { opacity: .7; } }
 
 .invitation-hero {
   position: relative;
   isolation: isolate;
   min-height: 852px;
   padding-bottom: 64px;
-  background: url("/assets/wedding/invitation-paper-v3.webp") center top / calc(100% + 24px) 100% no-repeat;
+  background: var(--wedding-cream) url("/assets/wedding/paper-texture.png") repeat;
+  background-size: 390px auto;
+}
+.invitation-hero::before,
+.invitation-hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 26%;
+  aspect-ratio: 5 / 6;
+  pointer-events: none;
+}
+.invitation-hero::before {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.invitation-hero::after {
+  right: 0;
+  background-position: 76px 45px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 .hero-copy { position: relative; z-index: 2; padding: 100px 20px 0; text-align: center; }
 .eyebrow { font: 400 10px/1.5 var(--wedding-text-font); text-transform: uppercase; letter-spacing: .13em; }
@@ -493,17 +655,6 @@
 .gift-choice-action { width: auto; margin-top: 23px; padding: 12px 14px; gap: 10px; min-height: 44px; border-radius: 2px; background: #e5e9d9; color: var(--wedding-green); font-size: 12px; letter-spacing: .025em; text-transform: none; }
 .gift-choice:hover { background: #fffaf1 url('/assets/wedding/paper-texture.png') center / 390px auto; box-shadow: 0 8px 20px rgb(85 64 40 / .12); translate: 0 -2px; }
 .gift-choice:active { translate: 0 0; }
-
-/* The wax scales with the covered envelope artwork, including tall phones. */
-.invitation-loader { container-type: size; }
-.seal-trigger { left: 49.5%; top: 50.2%; width: max(33cqw, 18.57cqh); height: max(33cqw, 18.57cqh); background: transparent; border: 0; box-shadow: none; display: grid; place-items: center; }
-/* Diagonal, interlaced composition follows the original envelope stamp. */
-.wax-monogram { position: relative; display: block; width: 1.08em; height: 1.2em; color: #d1af99; font: 400 max(15.5cqw, 8.72cqh)/1 "Cherolina", cursive; text-shadow: 0 1px 1px #fff3e4, 0 -1px 1px #94705d; }
-.wax-monogram > span { position: absolute; display: block; -webkit-text-stroke: .65px currentColor; paint-order: stroke fill; }
-.wax-v { top: 0; left: -.02em; }
-.wax-amp { top: .91em; left: .72em; font-size: .5em; }
-.wax-r { top: .25em; right: -.01em; }
-.loader-recipient, .loader-hint { color: #fff; font: 400 22px/1.35 var(--wedding-text-font); text-shadow: 0 1px 3px rgb(74 39 34 / .3); }
 
 /* RSVP stationery: editorial names and tactile sage choices on ivory paper. */
 .rsvp-form { margin-top: 30px; }

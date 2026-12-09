@@ -6,6 +6,7 @@ import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/cormorant-garamond/500-italic.css";
 import signaturePaths from "./signature-paths.json";
+import { ClosedBow, UnwindingBow, ribbonFilm } from "./UnwindingBow";
 import { KeyboardTextarea, MobileScroll, useKeyboard } from "./mobile";
 import { invitationCodeFromUrl, loadInvitation, recordEvent, submitRsvp, type DietaryChoice, type Invitation, type RsvpResponse } from "./inviteApi";
 
@@ -203,7 +204,8 @@ export default function Prototype() {
   const routeMaskId = useId();
   const [timelineRoute, setTimelineRoute] = useState({ height: 1, path: "", gaps: [] as number[] });
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [loaderPhase, setLoaderPhase] = useState<"closed" | "opening" | "hidden">(reducedMotion ? "hidden" : "closed");
+  const [loaderPhase, setLoaderPhase] = useState<"closed" | "untying" | "opening" | "hidden">(reducedMotion ? "hidden" : "closed");
+  const openPanels = useCallback(() => setLoaderPhase("opening"), []);
   const [polaroidsReleased, setPolaroidsReleased] = useState(reducedMotion);
   const releasePolaroids = useCallback(() => setPolaroidsReleased(true), []);
   const scrollCueRef = useRef<HTMLButtonElement>(null);
@@ -278,8 +280,6 @@ export default function Prototype() {
       if (introWasShown.current) scrollCueRef.current?.focus({ preventScroll: true });
       return;
     }
-    const timer = window.setTimeout(() => setLoaderPhase(loaderPhase === "closed" ? "opening" : "hidden"), loaderPhase === "closed" ? 12000 : 1250);
-    return () => window.clearTimeout(timer);
   }, [loaderPhase]);
 
   useEffect(() => {
@@ -440,9 +440,18 @@ export default function Prototype() {
   return (
     <>
       {loaderPhase !== "hidden" && (
-        <div className="invitation-loader" data-phase={loaderPhase} role="dialog" aria-modal={loaderPhase === "closed"} aria-hidden={loaderPhase === "opening"} aria-label="Apertura dell'invito">
-          <img className="envelope-closed" src="/assets/wedding/invitation-envelope-blank-wax.png" alt="Busta rosa con sigillo in ceralacca V e R" draggable="false" />
-          <button type="button" className="seal-trigger" aria-label="Apri l'invito" autoFocus disabled={loaderPhase !== "closed"} onClick={() => { track("envelope_opened"); setLoaderPhase("opening"); }}><span className="wax-monogram" aria-hidden="true"><span className="wax-v">V</span><span className="wax-amp">&amp;</span><span className="wax-r">R</span></span></button>
+        <div className="invitation-loader" data-phase={loaderPhase} role="dialog" aria-modal={loaderPhase === "closed"} aria-hidden={loaderPhase !== "closed"} aria-label="Apertura dell'invito">
+          <link rel="preload" as="image" href={ribbonFilm} fetchPriority="low" />
+          <div className="gatefold-panel gatefold-left" aria-hidden="true">
+            {loaderPhase !== "closed" && <UnwindingBow onUntied={openPanels} />}
+          </div>
+          <div className="gatefold-panel gatefold-right" aria-hidden="true" onAnimationEnd={event => {
+            if (event.animationName === "swing-gatefold") setLoaderPhase("hidden");
+          }} />
+          <div className="gatefold-fastening">
+            <ClosedBow />
+            <button type="button" className="seal-trigger" aria-label="Apri l'invito" autoFocus disabled={loaderPhase !== "closed"} onClick={() => { track("envelope_opened"); setLoaderPhase("untying"); }} />
+          </div>
           {loaderPhase === "closed" && <div className="loader-caption">{invitation && <p className="loader-recipient">{invitation.displayName}</p>}<p className="loader-hint">Tocca il sigillo</p></div>}
         </div>
       )}
@@ -453,7 +462,7 @@ export default function Prototype() {
             <GoldPoints className="points-hero-right" />
             <header className="hero-copy">
               <p className="eyebrow">Il nostro giorno</p>
-              <WritingSignature started={loaderPhase !== "closed"} reducedMotion={reducedMotion} onFinishing={releasePolaroids} />
+              <WritingSignature started={loaderPhase === "opening" || loaderPhase === "hidden"} reducedMotion={reducedMotion} onFinishing={releasePolaroids} />
               <p className="wedding-date"><time dateTime="2027-05-22">22 Maggio 2027</time><span>Segrate · ore 15:00</span></p>
             </header>
             <section className="media-collage polaroid-collage" data-arrival={reducedMotion ? "still" : polaroidsReleased ? "falling" : "waiting"} aria-label="Le nostre Polaroid">
