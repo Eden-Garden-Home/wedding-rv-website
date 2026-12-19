@@ -6,7 +6,7 @@ import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/cormorant-garamond/500-italic.css";
 import signaturePaths from "./signature-paths.json";
-import { ClosedBow, UnwindingBow, ribbonFilm } from "./UnwindingBow";
+import { WaxSeal, UnwindingBow, ribbonFilm } from "./UnwindingBow";
 import { KeyboardTextarea, MobileScroll, useKeyboard } from "./mobile";
 import { invitationCodeFromUrl, loadInvitation, recordEvent, submitRsvp, type DietaryChoice, type Invitation, type RsvpResponse } from "./inviteApi";
 
@@ -32,23 +32,52 @@ const locations = {
 function GoldPoints({ className }: { className: string }) {
   return <img className={"gold-points " + className} src="/assets/wedding/gold-points-v3.webp" alt="" aria-hidden="true" draggable="false" />;
 }
-// One watercolor family, with transparent artwork cropped in SVG to each icon.
+// The stationery atlas contains six isolated 512px cells in two rows.
+const stationery = "/assets/wedding/woodland-stationery.webp";
 const watercolorViews = {
-  church: '20 30 364 450', venue: '400 120 360 340', party: '790 80 330 385', dress: '1170 55 340 435',
-  patagonia: '10 580 380 380', rsvp: '405 580 345 365', pin: '815 575 275 375', whatsapp: '1165 580 340 355',
+  dress: "1024 0 512 512",
+  pin: "96 544 320 440",
+  whatsapp: "528 528 480 480",
+  rsvp: "1024 512 512 512",
+  patagonia: "0 0 1536 1024",
 };
+
+function StationerySheet() {
+  return <image href={stationery} width="1536" height="1024" />;
+}
+
 function WatercolorIcon({ kind, className }: { kind: keyof typeof watercolorViews; className: string }) {
   const clipId = useId();
-  const animated = kind === "dress" || kind === "patagonia" || kind === "rsvp";
-  const [x, y, width, height] = watercolorViews[kind].split(' ').map(Number);
-  return <svg className={`${className} watercolor-icon${animated ? " watercolor-scene" : ""}`} viewBox={watercolorViews[kind]} aria-hidden="true" focusable="false">
-    <defs><clipPath id={clipId}><rect x={x} y={y} width={width} height={height} /></clipPath></defs>
-    <g clipPath={`url(#${clipId})`}>
-      <g className={`watercolor-art watercolor-art-${kind}`}><image href="/assets/wedding/watercolor-icons.png" width="1536" height="1024" /></g>
-      {kind === 'patagonia' && <g className="watercolor-water" fill="none" stroke="#fff9e9" strokeWidth="2.5" strokeLinecap="round"><path d="M105 852h36m25 13h52m-87 14h30m35 15h48m-87 12h24" /></g>}
-      {kind === 'rsvp' && <svg x="451" y="650" width="264" height="115" viewBox="451 650 264 115" className="watercolor-letter"><image href="/assets/wedding/watercolor-icons.png" width="1536" height="1024" /></svg>}
-    </g>
-  </svg>;
+  const [x, y, width, height] = watercolorViews[kind].split(" ").map(Number);
+  return (
+    <svg className={`${className} watercolor-icon`} viewBox={watercolorViews[kind]} aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id={clipId}><rect x={x} y={y} width={width} height={height} /></clipPath>
+        {kind === "rsvp" && (
+          <clipPath id={`${clipId}-letter`}>
+            <path d="M1118 623 Q1119 619 1126 619 L1434 613 Q1440 613 1440 620 L1438 704 L1344 774 H1210 L1118 706 Z" />
+          </clipPath>
+        )}
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        <g className={`watercolor-art watercolor-art-${kind}`}>
+          {kind === "patagonia" ? (
+            <>
+              <image href="/assets/wedding/patagonia-sunrise.webp" width="1536" height="1024" />
+              <g className="watercolor-water" fill="none" stroke="#fff9e9" strokeWidth="5" strokeLinecap="round">
+                <path d="M665 693h130m87 21h85m42 0h61m-560 25h92m171 15h125m128 36h72m-306 22h50m23 26h116" />
+              </g>
+            </>
+          ) : <StationerySheet />}
+          {kind === "rsvp" && (
+            <g className="watercolor-letter" clipPath={`url(#${clipId}-letter)`}>
+              <StationerySheet />
+            </g>
+          )}
+        </g>
+      </g>
+    </svg>
+  );
 }
 function WhatsAppIcon() {
   return <WatercolorIcon kind="whatsapp" className="whatsapp-icon" />;
@@ -79,13 +108,16 @@ function WoodlandSign({ reducedMotion }: { reducedMotion: boolean }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, [arrived, reducedMotion]);
-  // Independent transparent artwork keeps both silhouettes intact throughout the drop.
-  return <svg ref={ref} className="woodland-sign" data-arrival={reducedMotion ? 'still' : arrived ? 'falling' : 'waiting'} viewBox="250 330 800 710" aria-hidden="true" focusable="false">
-    <g className="woodland-sign-post">
-      <image href="/assets/wedding/woodland-sign-post.png" width="1280" height="1280" />
-    </g>
-    <g className="woodland-sign-board"><image href="/assets/wedding/woodland-sign-board.png" width="1280" height="1280" /></g>
-  </svg>;
+  return (
+    <svg ref={ref} className="woodland-sign" data-arrival={reducedMotion ? "still" : arrived ? "falling" : "waiting"} viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+      <g className="woodland-sign-post">
+        <svg viewBox="512 0 512 512" overflow="hidden"><StationerySheet /></svg>
+      </g>
+      <g className="woodland-sign-board">
+        <svg y="48" height="240" viewBox="0 144 512 240" overflow="hidden"><StationerySheet /></svg>
+      </g>
+    </svg>
+  );
 }
 
 function WritingSignature({ started, reducedMotion, onFinishing }: { started: boolean; reducedMotion: boolean; onFinishing: () => void }) {
@@ -442,17 +474,24 @@ export default function Prototype() {
       {loaderPhase !== "hidden" && (
         <div className="invitation-loader" data-phase={loaderPhase} role="dialog" aria-modal={loaderPhase === "closed"} aria-hidden={loaderPhase !== "closed"} aria-label="Apertura dell'invito">
           <link rel="preload" as="image" href={ribbonFilm} fetchPriority="low" />
-          <div className="gatefold-panel gatefold-left" aria-hidden="true">
-            {loaderPhase !== "closed" && <UnwindingBow onUntied={openPanels} />}
-          </div>
-          <div className="gatefold-panel gatefold-right" aria-hidden="true" onAnimationEnd={event => {
-            if (event.animationName === "swing-gatefold") setLoaderPhase("hidden");
+          <div className="gatefold-flap gatefold-top" aria-hidden="true" />
+          <div className="gatefold-flap gatefold-bottom" aria-hidden="true" onAnimationEnd={event => {
+            if (event.animationName === "unfold-paper") setLoaderPhase("hidden");
           }} />
-          <div className="gatefold-fastening">
-            <ClosedBow />
-            <button type="button" className="seal-trigger" aria-label="Apri l'invito" autoFocus disabled={loaderPhase !== "closed"} onClick={() => { track("envelope_opened"); setLoaderPhase("untying"); }} />
+          <div className="gatefold-panel gatefold-left" aria-hidden="true" />
+          <div className="gatefold-panel gatefold-right" aria-hidden="true">
+            <WaxSeal />
           </div>
-          {loaderPhase === "closed" && <div className="loader-caption">{invitation && <p className="loader-recipient">{invitation.displayName}</p>}<p className="loader-hint">Tocca il sigillo</p></div>}
+          <div className="gatefold-fastening">
+            {loaderPhase !== "opening" && <UnwindingBow started={loaderPhase === "untying"} onUntied={openPanels} />}
+            <button type="button" id="open-invitation" className="seal-trigger" aria-label="Apri l'invito" autoFocus disabled={loaderPhase !== "closed"} onClick={() => { track("envelope_opened"); setLoaderPhase("untying"); }} />
+          </div>
+          {loaderPhase === "closed" && (
+            <div className="loader-caption">
+              {invitation && <p className="loader-recipient">{invitation.displayName}</p>}
+              <label className="loader-hint" htmlFor="open-invitation">Tocca il fiocco</label>
+            </div>
+          )}
         </div>
       )}
       <MobileScroll className="app-screen wedding-scroll">

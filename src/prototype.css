@@ -5,7 +5,7 @@
   --wedding-cream: #f8f3e8;
   --wedding-green: #293e30;
   --wedding-sage: #87907b;
-  --wedding-blush-paper: #e9bdb2;
+  --wedding-blush-paper: #ca9ba0;
   --wedding-white: #fffaf0;
   --wedding-muted: #58634f;
   --wedding-hairline: rgb(73 86 63 / .32);
@@ -20,6 +20,7 @@
 }
 .wedding-scroll,
 .gatefold-panel,
+.gatefold-flap::before,
 .invitation-hero::before,
 .invitation-hero::after {
   background: var(--wedding-blush-paper) url("/assets/wedding/paper-texture.png") repeat;
@@ -55,148 +56,175 @@
 
 /* The intro reveals the live paper invitation rather than a duplicate image. */
 .invitation-loader {
-  --ribbon-width: min(140cqw, 195cqh);
+  --fastening-line: min(43%, 86% - 68cqw);
+  --knot: calc(var(--fastening-line) - 6cqw);
+  --ribbon-width: 109.1cqw;
+  --paper-ease: cubic-bezier(.22,.16,.28,1);
   position: absolute;
   z-index: 60;
   inset: 0;
   overflow: hidden;
   container-type: size;
   perspective: 1000px;
-  color: #40412d;
+}
+.gatefold-panel,
+.gatefold-flap {
+  position: absolute;
+  backface-visibility: hidden;
+  --delay: 0ms;
 }
 .gatefold-panel {
-  position: absolute;
+  z-index: 1;
   inset-block: 0;
   width: 50%;
-  backface-visibility: hidden;
+  box-shadow: 0 3px 14px rgb(75 30 25 / .22);
 }
 .gatefold-left {
   left: 0;
-  z-index: 1;
   transform-origin: left center;
-  border-right: 1px solid #aa8073;
-  box-shadow: inset -2px 0 2px #f4d1c4;
-  --open-angle: -105deg;
+  border-right: 1px solid #845650;
+  --turn: rotateY(-105deg);
+  --shade-direction: 90deg;
+  --delay: 110ms;
 }
 .gatefold-right {
   right: 0;
   background-position: 76px 45px;
   transform-origin: right center;
-  box-shadow: inset 1px 0 1px #fff0e4;
-  --open-angle: 105deg;
+  border-left: 1px solid #f3c9c4;
+  --turn: rotateY(105deg);
+  --shade-direction: 270deg;
 }
-/* In the cutout the wax is centered 36% down, and spans 15% of the sash. */
-.gatefold-fastening {
-  --wax-imprint: #b6c7ae;
-  z-index: 2;
-  position: absolute;
-  left: 50%;
-  top: 47%;
-  width: var(--ribbon-width);
-  aspect-ratio: 3;
-  translate: -50% -36%;
-  transform-origin: 50% 36%;
-  pointer-events: none;
+.gatefold-flap {
+  width: 100%;
+  height: min(43cqw, 26cqh);
+  filter: drop-shadow(0 3px 5px rgb(80 48 36 / .24));
 }
-.gatefold-fastening::before {
+.gatefold-flap::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/assets/wedding/gatefold-sage-bow.webp") center / contain no-repeat;
-  filter: brightness(0) blur(4px);
-  opacity: .24;
-  transform: translate(3px, 7px);
-  /* The loops and curled tips sit higher than the band against the paper. */
-  mask-image: linear-gradient(90deg, transparent 14%, black 31% 70%, transparent 86%);
-  mix-blend-mode: multiply;
+  clip-path: polygon(0 0, 100% 0, 51% 99%, 49% 99%);
 }
-.gatefold-bow {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0.5px 1.5px 1px rgb(80 52 38 / .36));
+.gatefold-top {
+  top: 0;
+  transform-origin: top;
+  --turn: rotateX(105deg);
+  --delay: 200ms;
 }
-.seal-trigger {
+.gatefold-bottom {
+  bottom: 0;
+  transform-origin: bottom;
+  --turn: rotateX(-105deg);
+  --delay: 280ms;
+}
+.gatefold-bottom::before { transform: rotate(180deg); }
+
+/* The wax bridges the seam but stays attached to the right leaf. */
+.gatefold-wax {
   position: absolute;
-  top: 36%;
-  left: 50%;
-  width: max(44px, 15%);
-  aspect-ratio: 1;
-  padding: 0;
+  top: calc(var(--fastening-line) + var(--ribbon-width) * .096);
+  width: calc(var(--ribbon-width) * .21);
+  left: -1px;
   translate: -50% -50%;
-  background: transparent;
-  border: 0;
-  border-radius: 50%;
-  pointer-events: auto;
-  cursor: pointer;
+  transform-origin: 88% 50%;
+  filter: drop-shadow(1px 3px 2px rgb(50 28 20 / .46));
 }
-.seal-trigger:disabled { cursor: default; }
-.seal-trigger::after {
+.gatefold-wax svg { display: block; width: 100%; }
+.gatefold-wax::after {
   content: "";
   position: absolute;
   inset: 20% 22% 20% 19%;
-  background-color: var(--wax-imprint);
+  background-color: #b6c7ae;
   mask: url("/assets/wedding/wax-monogram-vr.png") center / contain no-repeat;
 }
-.seal-trigger { filter: drop-shadow(0 1px .6px #22270f); }
-.loader-caption {
+/* Both renders place the knot 12% down the frame. */
+.gatefold-fastening {
   z-index: 2;
   position: absolute;
-  top: calc(47% + min(30cqw, 41.6cqh) + 18px);
-  inset-inline: 18px;
-  text-align: center;
-  font: 400 20px/1.35 var(--wedding-text-font);
-  text-wrap: balance;
-}
-.loader-recipient { margin: 0 0 8px; }
-.loader-hint {
-  margin: 0;
-  color: #fff;
-  text-shadow: 0 1px 2px rgb(65 40 34 / .65);
-  font-size: 23px;
-  line-height: 1.35;
-  animation: seal-hint-pulse 1.4s ease-in-out infinite;
-}
-.invitation-loader:not([data-phase="closed"]),
-.invitation-loader:not([data-phase="closed"]) .seal-trigger { pointer-events: none; }
-/* Register the film's wax centre (355/1140 of its height) to the seam. */
-.ribbon-film {
-  position: absolute;
-  top: 47%;
-  left: calc(100% + 1px);
-  translate: -50% -31.14035%;
+  top: var(--knot);
+  left: 50%;
   width: var(--ribbon-width);
-  max-width: none;
-  height: auto;
-  opacity: 0;
+  aspect-ratio: 4 / 5;
+  translate: -50% -12%;
   pointer-events: none;
 }
-.ribbon-film[data-playing] { animation: reveal-ribbon-film 110ms linear forwards; }
-.invitation-loader:has(.ribbon-film[data-playing]) .gatefold-fastening > :is(.gatefold-bow, .seal-trigger),
-.invitation-loader:has(.ribbon-film[data-playing]) .gatefold-fastening::before {
-  animation: retire-tied-bow 110ms linear forwards;
+.gatefold-bow, .ribbon-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.invitation-loader[data-phase="opening"] .gatefold-fastening { display: none; }
-.invitation-loader[data-phase="opening"] .gatefold-left { overflow: hidden; }
-.invitation-loader[data-phase="opening"] .gatefold-panel {
-  animation: swing-gatefold 400ms cubic-bezier(.22,.16,.28,1) both;
+.seal-trigger {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  width: 80%;
+  height: 65%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  pointer-events: auto;
+  cursor: pointer;
 }
-.invitation-loader[data-phase="opening"] .gatefold-right { animation-delay: 20ms; }
+.loader-recipient, .loader-hint {
+  z-index: 2;
+  position: absolute;
+  inset-inline: 16px;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(65 40 34 / .65);
+  font: 400 22px/1.35 var(--wedding-text-font);
+}
+.loader-recipient {
+  top: calc((var(--knot) - 13cqw) / 2 + 12px);
+  translate: 0 -50%;
+}
+.loader-hint {
+  top: calc(var(--knot) + var(--ribbon-width) * .62 + 12px);
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 23px;
+  animation: seal-hint-pulse 1.4s ease-in-out infinite;
+}
+@media (max-width: 600px) and (min-aspect-ratio: 3/4) {
+  .invitation-loader {
+    max-width: 70dvh;
+    margin-inline: auto;
+    box-shadow: 0 0 0 100vw var(--wedding-blush-paper);
+  }
+  .invitation-loader[data-phase="opening"] { animation: fade-surround 400ms var(--paper-ease) both; }
+  .loader-recipient { font-size: min(22px, 4cqh); }
+  .loader-hint { top: auto; bottom: 1%; font-size: min(23px, 5cqh); }
+}
+@keyframes fade-surround { to { opacity: 0; } }
+.invitation-loader:not([data-phase="closed"]),
+.seal-trigger:disabled { pointer-events: none; }
+.ribbon-film { visibility: hidden; }
+.ribbon-film[data-playing] { visibility: visible; }
+.gatefold-bow[data-fallback] { animation: slip-ribbon 400ms var(--paper-ease) both; }
+@keyframes slip-ribbon { to { transform: translate(-110%, 14%) rotate(-12deg); } }
 .gatefold-panel::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--shade-direction), transparent, rgb(91 53 43 / .22));
+  background: linear-gradient(var(--shade-direction), transparent, rgb(91 53 43 / .25));
   opacity: 0;
 }
-.gatefold-left { --shade-direction: 90deg; }
-.gatefold-right { --shade-direction: 270deg; }
-.invitation-loader[data-phase="opening"] .gatefold-panel::after { animation: paper-turn-shade 400ms ease-in both; }
-@keyframes reveal-ribbon-film { to { opacity: 1; } }
-@keyframes retire-tied-bow { to { opacity: 0; } }
+.invitation-loader[data-phase="opening"] .gatefold-wax {
+  animation: lift-wax 200ms var(--paper-ease) both;
+}
+.invitation-loader[data-phase="opening"] :is(.gatefold-panel, .gatefold-flap) {
+  animation: unfold-paper 500ms var(--paper-ease) var(--delay) both;
+}
+.invitation-loader[data-phase="opening"] .gatefold-panel::after {
+  animation: paper-turn-shade 400ms var(--paper-ease) var(--delay) both;
+}
+@keyframes lift-wax { to { transform: perspective(350px) rotateY(28deg); } }
 @keyframes paper-turn-shade { to { opacity: 1; } }
-@keyframes swing-gatefold { to { transform: rotateY(var(--open-angle)); } }
+@keyframes unfold-paper { to { transform: var(--turn); } }
 @keyframes seal-hint-pulse { 0%, 25%, 100% { opacity: 1; } 65%, 75% { opacity: .7; } }
 
 .invitation-hero {
@@ -228,6 +256,17 @@
 .hero-copy { position: relative; z-index: 2; padding: 100px 20px 0; text-align: center; }
 .eyebrow { font: 400 10px/1.5 var(--wedding-text-font); text-transform: uppercase; letter-spacing: .13em; }
 .eyebrow::after { display: block; width: 26px; height: 1px; margin-top: 16px; background: var(--wedding-sage); content: ""; }
+.hero-copy .eyebrow { position: relative; }
+.hero-copy .eyebrow::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  width: 63px;
+  aspect-ratio: 3 / 2;
+  background: url("/assets/wedding/sage-rings.webp") center / contain no-repeat;
+}
 .hero-copy .eyebrow::after { margin-inline: auto; }
 .signature { display: flex; flex-direction: column; align-items: center; font: 400 86px/.79 "Cherolina", cursive; }
 .signature span { display: block; white-space: nowrap; }
@@ -523,7 +562,7 @@
 .patagonia-sun { transform-origin: 33px 22px; animation: icon-sun 6s ease-in-out infinite; }
 .rsvp-heart { transform-origin: 72px 40px; animation: icon-heart 3.8s ease-in-out infinite; }
 .google-maps-icon { overflow: visible; animation: icon-map-pin 4.8s ease-in-out infinite; }
-.whatsapp-icon > path:last-child { transform-origin: 16px 16px; animation: icon-phone 5.2s ease-in-out infinite; }
+.watercolor-art-whatsapp { transform-origin: 765px 765px; animation: icon-phone 5.2s ease-in-out infinite; }
 .text-link > svg:last-child:not(.google-maps-icon), .gift-choice-action svg, .surprise-whatsapp > svg:last-child { transition: transform .25s ease; }
 .text-link:hover > svg:last-child:not(.google-maps-icon), .gift-choice:hover .gift-choice-action svg, .surprise-whatsapp:hover > svg:last-child { transform: translate(2px, -2px); }
 .program-icon:not(.icon-in-view) *, .theme-icon:not(.icon-in-view) *, .closing-icon:not(.icon-in-view) *, .google-maps-icon:not(.icon-in-view), .whatsapp-icon:not(.icon-in-view) * { animation-play-state: paused; }
@@ -554,9 +593,9 @@
 
 /* Center the woodland story and dress guidance as one editorial section. */
 .theme-section { text-align: center; }
-.woodland-sign { display: block; width: 164px; height: auto; margin: 0 auto 24px; overflow: visible; }
-.woodland-sign-post { transform-origin: 595px 990px; }
-.woodland-sign-board { transform-origin: 618px 492px; }
+.woodland-sign { display: block; width: 168px; height: auto; margin: 0 auto 18px; overflow: visible; }
+.woodland-sign-post { transform-origin: 256px 490px; }
+.woodland-sign-board { transform-origin: 256px 170px; }
 .woodland-sign[data-arrival="waiting"] > g { opacity: 0; }
 .woodland-sign[data-arrival="falling"] .woodland-sign-post { animation: sign-post-drop 760ms both; }
 .woodland-sign[data-arrival="falling"] .woodland-sign-board { animation: sign-board-drop 850ms 300ms both; }
@@ -580,11 +619,8 @@
 @media (prefers-reduced-motion: reduce) { .woodland-sign > g { opacity: 1 !important; transform: none !important; } }
 .theme-section .theme-icon, .theme-section .eyebrow::after { margin-inline: auto; }
 .watercolor-icon { overflow: hidden; }
-.program-icon.watercolor-icon { width: 68px; height: 76px; }
-.dress-icon.watercolor-icon { width: 104px; height: 116px; }
-.closing-icon.watercolor-icon { width: 124px; height: 100px; }
-.watercolor-icon > g > image { transform-box: fill-box; transform-origin: center; animation: watercolor-breathe 5s ease-in-out infinite; }
-@keyframes watercolor-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.dress-icon.watercolor-icon { width: 140px; height: 140px; }
+.closing-icon-patagonia { width: min(100%, 236px); height: auto; aspect-ratio: 3 / 2; }
 
 /* Carry the centered stationery composition through the closing sections. */
 .surprise-section { margin-top: 32px; padding-top: 24px; text-align: center; }
@@ -602,7 +638,7 @@
 .gift-choice-action { justify-content: center; padding-top: 20px; }
 .gift-section .closing-icon, .gift-detail .eyebrow::after { margin-inline: auto; }
 .gift-detail .text-link { justify-content: center; }
-.final-rsvp .closing-icon { width: 112px; height: 112px; margin-bottom: 20px; }
+.final-rsvp .closing-icon { width: 142px; height: 142px; margin-bottom: 20px; }
 /* Scroll-led route construction: reveal only compositor-friendly transforms. */
 .route-building li > div { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .65s cubic-bezier(.16,1,.3,1); }
 .route-building .timeline-stop { opacity: 0; scale: .6; transition: opacity .3s ease, scale .55s cubic-bezier(.2,1.5,.4,1); }
@@ -611,11 +647,11 @@
 .route-building .program-photo { opacity: 0; translate: 0 18px; transition: opacity .6s .1s ease, translate .75s .1s cubic-bezier(.16,1,.3,1); }
 .route-building .stop-arrived .program-photo { opacity: 1; translate: 0 0; }
 .watercolor-art { transform-box: view-box; }
-.watercolor-art-dress { transform-origin: 1325px 105px; animation: dress-fabric 4.6s ease-in-out infinite; }
-.watercolor-art-patagonia { transform-origin: 200px 920px; animation: landscape-depth 7s ease-in-out infinite; }
+.watercolor-art-dress { transform-origin: 1220px 60px; animation: dress-fabric 4.6s ease-in-out infinite; }
+.watercolor-art-patagonia { transform-origin: 768px 790px; animation: landscape-depth 7s ease-in-out infinite; }
 .watercolor-water { animation: lake-reflections 3.8s ease-in-out infinite; }
-.watercolor-art-rsvp { transform-origin: 580px 890px; animation: envelope-sway 5s ease-in-out infinite; }
-.watercolor-letter { overflow: hidden; animation: letter-rise 5s ease-in-out infinite; }
+.watercolor-art-rsvp { transform-origin: 1280px 923px; animation: envelope-sway 5s ease-in-out infinite; }
+.watercolor-letter { animation: letter-rise 5s ease-in-out infinite; }
 @keyframes dress-fabric { 0%,100% { transform: rotate(-1.5deg) skewX(-.8deg); } 50% { transform: rotate(1.5deg) skewX(.8deg); } }
 @keyframes landscape-depth { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.018); } }
 @keyframes lake-reflections { 0%,100% { opacity: .1; transform: translateX(-5px); } 50% { opacity: .6; transform: translateX(5px); } }
@@ -649,7 +685,7 @@
   transition: box-shadow .25s, translate .25s;
 }
 .gift-choice::before { content: ''; position: absolute; inset: 7px; border: 1px solid rgb(154 139 110 / .13); border-radius: 1px; pointer-events: none; }
-.gift-choice .closing-icon { width: 158px; height: 132px; margin-bottom: 18px; }
+.gift-choice .closing-icon { width: 100%; max-width: 290px; margin-bottom: 18px; }
 .gift-choice strong { font-size: 30px; line-height: 1.08; max-width: 220px; color: var(--wedding-green); }
 .gift-choice-description { margin-top: 12px; font-size: 19px; line-height: 1.35; color: var(--wedding-muted); }
 .gift-choice-action { width: auto; margin-top: 23px; padding: 12px 14px; gap: 10px; min-height: 44px; border-radius: 2px; background: #e5e9d9; color: var(--wedding-green); font-size: 12px; letter-spacing: .025em; text-transform: none; }

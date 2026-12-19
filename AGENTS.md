@@ -4,6 +4,10 @@
 
 ### Wedding prototype decisions
 
+- Invitation management (19 December 2026): use the production admin panel at `https://admin.valentinaericcardo.world` as the single source of truth for households, envelope recipients, guests, NFC links and RSVP information. Leave the historical Google Sheet unchanged and do not reimport it or sync it with the panel unless explicitly requested. Preserve existing codes when editing invitations so programmed tags continue to work.
+
+- Final paper invitation (19 December 2026): use the supplied photograph and IMG_3678.mp4 as the opening reference. Set the frayed sage bow slightly higher, with its tails framing the green wax so the monogram remains visible on the closed gatefold. Pull the right tail, let the other strand slip left, then lift the wax with the right panel before the left panel opens. The inside has triangular paper folds. Keep one tap to open and show “Tocca il fiocco” while closed.
+
 - Envelope materials and hint (9 December 2026): use the same blush paper for both panels, upper corners and invitation margins. Set “Tocca il sigillo” in white at 23px with a subtle shadow. Pulse between 70% and full opacity while closed and disable blinking under reduced motion.
 
 - Envelope timing (9 December 2026): pull the right tail first. As soon as it clears the knot, slide the left strand off the edge of the envelope before the panels turn.

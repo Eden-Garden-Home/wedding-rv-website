@@ -5,59 +5,67 @@ const waxOutline = "M819 73 C876 70 920 111 935 160 C951 210 937 266 899 296 C87
 
 /* Preserve the photographed rim and reflections. The channel gains match the
    pine-green midtones sampled from the ASTARON product photograph in sRGB. */
-function BowPhotograph() {
+export function WaxSeal() {
   const id = useId();
   return (
-    <>
-      <defs>
-        <image id={`${id}-original`} href={bowImage} width="1650" height="550" />
-        <clipPath id={`${id}-surface`}><path d={waxOutline} /></clipPath>
-        <filter id={`${id}-pine`} colorInterpolationFilters="sRGB">
-          <feColorMatrix values=".21 .59 .05 0 -.012
-                                 .28 .90 .06 0 .020
-                                 .23 .72 .05 0 -.006
-                                 0   0   0   1  0" />
-        </filter>
-      </defs>
-      <use href={`#${id}-original`} />
-      <g clipPath={`url(#${id}-surface)`}>
-        <use href={`#${id}-original`} filter={`url(#${id}-pine)`} />
-      </g>
-    </>
+    <div className="gatefold-wax">
+      <svg viewBox="691 68 260 260">
+        <defs>
+          <clipPath id={`${id}-surface`}><path d={waxOutline} /></clipPath>
+          <filter id={`${id}-pine`} colorInterpolationFilters="sRGB">
+            <feColorMatrix values=".21 .59 .05 0 -.012
+                                   .28 .90 .06 0 .020
+                                   .23 .72 .05 0 -.006
+                                   0   0   0   1  0" />
+          </filter>
+        </defs>
+        <image href={bowImage} width="1650" height="550"
+          clipPath={`url(#${id}-surface)`} filter={`url(#${id}-pine)`} />
+      </svg>
+    </div>
   );
 }
 
-export function ClosedBow() {
-  return <svg className="gatefold-bow" viewBox="0 0 1650 550" aria-hidden="true"><BowPhotograph /></svg>;
-}
+// The first cached release included the wax, now rendered on the paper.
+export const ribbonFilm = "/assets/wedding/chiffon-release.webp?v=2";
 
-export const ribbonFilm = "/assets/wedding/chiffon-release.webp";
-
-export function UnwindingBow({ onUntied }: { onUntied: () => void }) {
-  const [playback, setPlayback] = useState<"loading" | "playing" | "skipped">("loading");
+export function UnwindingBow({ started, onUntied }: { started: boolean; onUntied: () => void }) {
+  const [playback, setPlayback] = useState<"loading" | "playing" | "fallback">("loading");
 
   useEffect(() => {
-    if (playback === "skipped") {
-      onUntied();
-      return;
-    }
-    // Both ribbon ends clear the panels before the paper turns.
+    if (!started || playback === "fallback") return;
+    // The WebP plays once, 34 frames at 40 fps including a hold on the wax.
+    // On slow networks let the still slide off instead of delaying the invite.
     const timer = playback === "playing"
-      ? window.setTimeout(onUntied, 467)
-      : window.setTimeout(() => setPlayback("skipped"), 1500);
+      ? window.setTimeout(onUntied, 850)
+      : window.setTimeout(() => setPlayback("fallback"), 500);
     return () => window.clearTimeout(timer);
-  }, [playback, onUntied]);
+  }, [started, playback, onUntied]);
 
-  if (playback === "skipped") return null;
   return (
-    <img
-      className="ribbon-film"
-      data-playing={playback === "playing" || undefined}
-      src={ribbonFilm}
-      alt=""
-      draggable="false"
-      onLoad={() => setPlayback("playing")}
-      onError={() => setPlayback("skipped")}
-    />
+    <>
+      {playback !== "playing" && (
+        <img
+          className="gatefold-bow"
+          src="/assets/wedding/chiffon-tied.webp"
+          fetchPriority="high"
+          alt=""
+          draggable="false"
+          data-fallback={playback === "fallback" || undefined}
+          onAnimationEnd={onUntied}
+        />
+      )}
+      {started && playback !== "fallback" && (
+        <img
+          className="ribbon-film"
+          data-playing={playback === "playing" || undefined}
+          src={ribbonFilm}
+          alt=""
+          draggable="false"
+          onLoad={() => setPlayback("playing")}
+          onError={() => setPlayback("fallback")}
+        />
+      )}
+    </>
   );
 }
